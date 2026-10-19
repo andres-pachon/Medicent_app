@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:medicent_app/features/auth/presentation/providers/adherencia_provider.dart';
 import 'package:medicent_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:medicent_app/features/auth/presentation/providers/inventario_provider.dart';
 import 'package:medicent_app/features/auth/presentation/providers/medicamento_provider.dart';
 import 'package:medicent_app/features/auth/presentation/providers/toma_provider.dart';
 import 'package:medicent_app/features/auth/presentation/screens/landing_page.dart';
@@ -19,6 +21,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProvider(create: (_) => MedicamentoProvider()),
         ChangeNotifierProvider(create: (_) => TomaProvider()),
+        ChangeNotifierProvider(create: (_) => InventarioProvider()),
+        ChangeNotifierProvider(create: (_) => AdherenciaProvider()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

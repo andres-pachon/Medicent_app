@@ -3,10 +3,11 @@ import 'package:medicent_app/features/auth/presentation/providers/toma_provider.
 import 'package:medicent_app/features/home/presentation/screens/registrar_toma_page.dart';
 import 'package:medicent_app/features/home/presentation/screens/tratamiento_page.dart';
 import 'package:medicent_app/features/home/presentation/screens/editar_perfil_page.dart';
+import 'package:medicent_app/features/home/presentation/screens/inventario_page.dart';
+import 'package:medicent_app/features/home/presentation/screens/adherencia_page.dart';
 import 'package:provider/provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import 'biomarcadores_page.dart';
-
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -16,7 +17,6 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // Colores base de la marca Medicent
   final Color navDarkBlue = const Color(0xFF1B3B5A);
   final Color btnTeal = const Color(0xFF1E7B7D);
   final Color bgColor = const Color(0xFFF4F8FA);
@@ -29,8 +29,7 @@ class _HomePageState extends State<HomePage> {
     super.initState();
     _actualizarReloj();
     _cargarDatosDashboard();
-    
-    // 👇 Consultamos las tomas reales a la base de datos al abrir la pantalla
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<TomaProvider>(context, listen: false).cargarTomas();
     });
@@ -40,21 +39,26 @@ class _HomePageState extends State<HomePage> {
     final ahora = DateTime.now();
     final horas = ahora.hour.toString().padLeft(2, '0');
     final minutos = ahora.minute.toString().padLeft(2, '0');
-    setState(() {
-      _horaActual = '$horas:$minutos';
-    });
+    if (mounted) {
+      setState(() {
+        _horaActual = '$horas:$minutos';
+      });
+    }
   }
 
   Future<void> _cargarDatosDashboard() async {
     await Future.delayed(const Duration(milliseconds: 500));
-    setState(() {
-      _proximaToma = null; // Mantenemos tu lógica original para la próxima toma
-    });
+    if (mounted) {
+      setState(() {
+        _proximaToma = null;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    const int idPacienteActual = 1; // ID temporal de sesión para pruebas locales
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -132,7 +136,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(height: 20),
 
-                // 3. Botones de acciones rápidas (Grid 2x2)
+                // 3. Botones de acciones rápidas (Grid 3x2)
                 GridView.count(
                   crossAxisCount: 2,
                   shrinkWrap: true,
@@ -165,37 +169,30 @@ class _HomePageState extends State<HomePage> {
                         MaterialPageRoute(builder: (_) => const EditarPerfilPage()),
                       );
                     }),
+                    _buildActionButton('Inventario', () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const InventarioPage(idPaciente: idPacienteActual),
+                        ),
+                      );
+                    }),
+                    _buildActionButton('Adherencia', () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AdherenciaPage(
+                            idPaciente: idPacienteActual,
+                            idTratamiento: 1,
+                          ),
+                        ),
+                      );
+                    }),
                   ],
-                ),
-                const SizedBox(height: 24),
-
-                // 4. Mascota y chat botón
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.pets, size: 48, color: Colors.orangeAccent),
-                      const SizedBox(width: 20),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('¡Habla conmigo!', style: TextStyle(fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 4),
-                          Icon(Icons.smart_toy, color: navDarkBlue, size: 32),
-                        ],
-                      ),
-                    ],
-                  ),
                 ),
                 const SizedBox(height: 30),
 
-                // 5. Sección de Medicamentos hoy (CONECTADA A MYSQL)
+                // 4. Sección de Medicamentos hoy
                 const Text(
                   'Medicamentos hoy',
                   style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
@@ -211,7 +208,6 @@ class _HomePageState extends State<HomePage> {
                   ),
                   child: Consumer<TomaProvider>(
                     builder: (context, tomaProvider, child) {
-                      // Mientras carga, mostramos el círculo de progreso
                       if (tomaProvider.isLoading) {
                         return const Center(
                           child: Padding(
@@ -223,7 +219,6 @@ class _HomePageState extends State<HomePage> {
 
                       final lista = tomaProvider.tomas;
 
-                      // Si la base de datos no tiene tomas, mostramos el aviso original
                       if (lista.isEmpty) {
                         return const Center(
                           child: Padding(
@@ -236,7 +231,6 @@ class _HomePageState extends State<HomePage> {
                         );
                       }
 
-                      
                       return Column(
                         children: lista.map((toma) {
                           return ListTile(
